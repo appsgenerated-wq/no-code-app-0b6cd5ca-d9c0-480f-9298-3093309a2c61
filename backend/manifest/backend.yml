@@ -1,0 +1,43 @@
+name: FoodApp
+description: A platform to discover and share amazing recipes.
+
+features:
+  authentication:
+    user_entity: User
+    jwt_secret: env(JWT_SECRET)
+  s3_storage:
+    bucket_name: env(S3_BUCKET_NAME)
+    aws_access_key_id: env(AWS_ACCESS_KEY_ID)
+    aws_secret_access_key: env(AWS_SECRET_ACCESS_KEY)
+    aws_region: env(AWS_REGION)
+
+entities:
+  User:
+    properties:
+      name: string(required=true)
+      email: string(unique=true, required=true)
+      password: password
+    relationships:
+      - type: hasMany
+        entity: Recipe
+
+  Recipe:
+    properties:
+      title: string(required=true)
+      description: string
+      ingredients: array(of=string)
+      instructions: string
+      prepTime: number
+      cookTime: number
+      imageUrl: file
+    relationships:
+      - type: belongsTo
+        entity: User
+        foreignKey: authorId
+    access_policies:
+      - role: Public
+        permissions: [read]
+      - role: User
+        permissions: [create]
+      - role: Owner
+        permissions: [read, update, delete]
